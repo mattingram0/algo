@@ -1,4 +1,4 @@
-"""Leyton eastbound. A single 128x32 framebuffer for preview and HUB75."""
+"""Leyton westbound. A single 128x32 framebuffer for preview and HUB75."""
 import argparse
 import json
 import time
@@ -21,7 +21,7 @@ snapshot = (0, [])
 def predictions(rows):
     result = []
     for row in rows:
-        if row.get("lineId") != "central" or "eastbound" not in (row.get("platformName") or "").lower():
+        if row.get("lineId") != "central" or "westbound" not in (row.get("platformName") or "").lower():
             continue
         name = row.get("destinationName") or row.get("towards") or "See front"
         name = name.removesuffix(" Underground Station")
@@ -55,18 +55,20 @@ def frame(now, trains, demo=False):
     upcoming = [(at - now, name) for at, name in trains or [] if at >= now]
     for i, (seconds, name) in enumerate(upcoming[:3]):
         label = "Due" if seconds < 60 else f"{int(seconds // 60)} min"
+        if name == "Ealing Broadway":
+            name = "Ealing Bway"
         room = 19 - len(label)
         if len(name) > room:
             name = name[:room - 1] + "."
         write(0, i * 10 + 1, f"{i+1} {name}")
         write(128 - 6 * len(label), i * 10 + 1, label)
     if not upcoming:
-        write(0, 1, "Leyton Eastbound")
+        write(0, 1, "Leyton Westbound")
         write(0, 11, "Data unavailable" if trains is None else "No predictions")
         write(0, 21, datetime.fromtimestamp(now, LONDON).strftime("%H:%M:%S"))
     if demo:
         draw.rectangle((0, 21, 127, 31), fill=0)
-        write(0, 21, "DEMO   Leyton East")
+        write(0, 21, "DEMO   Leyton West")
     return image
 
 
@@ -75,7 +77,7 @@ def current(demo):
     stamp, trains = snapshot
     if demo:
         offset = int(now) % 180
-        trains = [(now + 180 - offset, "Epping"), (now + 420 - offset, "Hainault")]
+        trains = [(now + 180 - offset, "West Ruislip"), (now + 420 - offset, "Ealing Broadway")]
     elif not stamp or time.monotonic() - stamp > 65:
         trains = None
     return frame(now, trains, demo)

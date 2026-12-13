@@ -1,4 +1,4 @@
-# Leyton eastbound
+# Leyton westbound
 
 A silent Central line arrivals board for a bedside LED matrix.
 
@@ -8,7 +8,7 @@ A silent Central line arrivals board for a bedside LED matrix.
 
 Use Python 3.10+ with Pillow installed (on Raspberry Pi OS use `sudo apt install python3-pil`). Run `python3 board.py --demo` and open http://127.0.0.1:8765 on the same device. The demo uses two simulated trains and reserves the last row for a demo label.
 
-Run `python3 board.py` for live mode. The board requests [Leyton arrivals](https://api.tfl.gov.uk/StopPoint/940GZZLULYN/Arrivals) every 30 seconds, filters for eastbound Central line platforms and displays the first three predictions. Under a minute shows as Due. Expired trains disappear and data older than 65 seconds is discarded. The Pi clock must be synced. Powered by TfL Open Data.
+Run `python3 board.py` for live mode. The board requests [Leyton arrivals](https://api.tfl.gov.uk/StopPoint/940GZZLULYN/Arrivals) every 30 seconds, filters for westbound Central line platforms and displays the first three predictions. Under a minute shows as Due. Expired trains disappear and data older than 65 seconds is discarded. The Pi clock must be synced. Powered by TfL Open Data.
 
 ## Proposed hardware
 
