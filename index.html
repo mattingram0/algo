@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leyton · Central line</title>
+<style>
+body{margin:0;background:#101113;color:#dbdbdb;display:grid;place-items:center;min-height:100svh;font:16px system-ui}
+main{width:min(90vw,940px)}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+b:before{content:'';display:inline-block;width:36px;height:8px;background:#e7342b;margin-right:12px;vertical-align:middle}
+canvas{display:block;width:100%;background:black;border-radius:5px}
+div{margin:20px 0;padding:2%;background:#202124;border:1px solid #373739;border-radius:12px;box-shadow:0 15px 28px #0008}
+footer{font-size:13px;color:#aaa}
+</style>
+<main>
+<header><b>Central line</b><span>Leyton · Eastbound</span></header>
+<div><canvas width="1280" height="320" aria-label="Next eastbound trains at Leyton"></canvas></div>
+<footer><span>Powered by TfL Open Data</span><span id="clock"></span></footer>
+</main>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d')
+async function render(){
+  try{
+    const response=await fetch('/pixels',{signal:AbortSignal.timeout(3000)})
+    const pixels=new Uint8Array(await response.arrayBuffer())
+    if(pixels.length!==4096) throw Error()
+    ctx.clearRect(0,0,1280,320)
+    pixels.forEach((lit,i)=>{
+      ctx.fillStyle=lit?'#ff940f':'#171410'
+      ctx.beginPath()
+      ctx.arc(i%128*10+5,Math.floor(i/128)*10+5,4.3,0,Math.PI*2)
+      ctx.fill()
+    })
+    document.querySelector('#clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/London'})
+  }catch{
+    ctx.clearRect(0,0,1280,320)
+    document.querySelector('#clock').textContent='Preview disconnected'
+  }
+  setTimeout(render,1000)
+}
+render()
+</script>
+</html>
